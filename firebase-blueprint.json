@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Public student profile document (no email or private PII stored here).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "fullNameLower": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30, "pattern": "^[a-z0-9_\\.]+$" },
+        "bio": { "type": "string", "maxLength": 300 },
+        "institute": { "type": "string", "maxLength": 100 },
+        "batch": { "type": "string", "maxLength": 40 },
+        "focusSubjects": { "type": "array", "description": "Up to 8 focus subject tags." },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "photoPublicId": { "type": "string", "maxLength": 200 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "coverPublicId": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "isVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "warningCount": { "type": "integer" },
+        "postsCount": { "type": "integer" },
+        "acceptedAnswersCount": { "type": "integer" },
+        "helpfulReactionsCount": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "followersCount": { "type": "integer" },
+        "connectionsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "fullName", "fullNameLower", "username", "bio", "institute", "batch",
+        "focusSubjects", "photoUrl", "photoPublicId", "coverUrl", "coverPublicId",
+        "role", "isVerified", "status", "warningCount", "postsCount",
+        "acceptedAnswersCount", "helpfulReactionsCount", "streakDays",
+        "followersCount", "connectionsCount", "createdAt", "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII document restricted strictly to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UsernameLookup": {
+      "title": "UsernameLookup",
+      "description": "Transaction-safe uniqueness lock mapping lowercase username to uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Student study question or problem post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 500 },
+        "authorVerified": { "type": "boolean" },
+        "authorRank": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "content": { "type": "string", "minLength": 8, "maxLength": 4000 },
+        "images": { "type": "array", "description": "Up to 4 Cloudinary secure_url strings." },
+        "imagePublicIds": { "type": "array", "description": "Up to 4 Cloudinary public_id strings." },
+        "subject": { "type": "string", "maxLength": 40 },
+        "level": { "type": "string", "enum": ["SSC", "HSC", "University", "Other"] },
+        "status": { "type": "string", "enum": ["Open", "Solved"] },
+        "acceptedCommentId": { "type": "string", "maxLength": 128 },
+        "reactionsCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "bookmarksCount": { "type": "integer" },
+        "keywords": { "type": "array", "description": "Up to 20 lowercase search keywords." },
+        "isDeleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorName", "authorUsername", "authorPhotoUrl", "authorVerified",
+        "authorRank", "title", "content", "images", "imagePublicIds", "subject",
+        "level", "status", "acceptedCommentId", "reactionsCount", "commentsCount",
+        "bookmarksCount", "keywords", "isDeleted", "createdAt", "updatedAt"
+      ]
+    },
+    "Reaction": {
+      "title": "Reaction",
+      "description": "Single user reaction to a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["helpful", "insightful", "upvote"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "createdAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "User saved post reference.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Threaded answer/comment on a study problem post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128 },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 500 },
+        "authorVerified": { "type": "boolean" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "isAccepted": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "postId", "parentId", "authorId", "authorName", "authorUsername",
+        "authorPhotoUrl", "authorVerified", "content", "isAccepted", "isDeleted",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Connection": {
+      "title": "Connection",
+      "description": "Pairwise connection request & accepted relationship unlocking DMs.",
+      "type": "object",
+      "properties": {
+        "users": { "type": "array", "description": "Sorted pair of 2 UIDs." },
+        "requesterId": { "type": "string", "maxLength": 128 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["users", "requesterId", "recipientId", "status", "createdAt", "updatedAt"]
+    },
+    "Block": {
+      "title": "Block",
+      "description": "User block record restricting discovery, comments, and DMs.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string", "maxLength": 128 },
+        "blockedId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Safety report targeting a user, post, comment, or message.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "reporterName": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "post", "comment", "message"] },
+        "targetId": { "type": "string", "maxLength": 160 },
+        "targetOwnerId": { "type": "string", "maxLength": 128 },
+        "targetPreview": { "type": "string", "maxLength": 300 },
+        "reason": { "type": "string", "enum": ["Spam", "Harassment", "Academic Dishonesty", "Inappropriate Content", "Misinformation", "Other"] },
+        "details": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "resolvedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reporterId", "reporterName", "targetType", "targetId", "targetOwnerId",
+        "targetPreview", "reason", "details", "status", "adminNote", "resolvedBy",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "VerificationRequest": {
+      "title": "VerificationRequest",
+      "description": "Blue Verification badge application reviewed in Admin Panel.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 30 },
+        "institute": { "type": "string", "maxLength": 100 },
+        "batch": { "type": "string", "maxLength": 40 },
+        "note": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "fullName", "username", "institute", "batch", "note",
+        "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "1-to-1 DM or bounded group chat (up to 25 members).",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "name": { "type": "string", "maxLength": 80 },
+        "iconUrl": { "type": "string", "maxLength": 500 },
+        "iconPublicId": { "type": "string", "maxLength": 200 },
+        "memberIds": { "type": "array", "description": "2 to 25 member UIDs." },
+        "adminIds": { "type": "array", "description": "Up to 10 group admin UIDs." },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "mutedBy": { "type": "array", "description": "Up to 25 UIDs who muted notifications." },
+        "unreadBy": { "type": "array", "description": "Up to 25 UIDs with unread messages." },
+        "lastMessageText": { "type": "string", "maxLength": 200 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "type", "name", "iconUrl", "iconPublicId", "memberIds", "adminIds",
+        "createdBy", "mutedBy", "unreadBy", "lastMessageText",
+        "lastMessageSenderId", "lastMessageAt", "createdAt", "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Paginated message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "senderPhotoUrl": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imagePublicId": { "type": "string", "maxLength": 200 },
+        "isDeleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "conversationId", "senderId", "senderName", "senderPhotoUrl",
+        "text", "imageUrl", "imagePublicId", "isDeleted", "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time notification for friend requests, likes, comments, and accepted solutions.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 80 },
+        "actorUsername": { "type": "string", "maxLength": 30 },
+        "actorPhotoUrl": { "type": "string", "maxLength": 500 },
+        "actorVerified": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["connection_request", "connection_accepted", "post_like", "post_comment", "solution_accepted"] },
+        "postId": { "type": "string", "maxLength": 128 },
+        "postTitle": { "type": "string", "maxLength": 160 },
+        "preview": { "type": "string", "maxLength": 240 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientId", "actorId", "actorName", "actorUsername", "actorPhotoUrl",
+        "actorVerified", "type", "postId", "postTitle", "preview", "isRead", "createdAt"
+      ]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour student study story (photo via Cloudinary or styled text note).",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 500 },
+        "authorVerified": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["image", "text"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imagePublicId": { "type": "string", "maxLength": 200 },
+        "caption": { "type": "string", "maxLength": 240 },
+        "bgTheme": { "type": "string", "enum": ["obsidian", "cobalt", "emerald", "amber", "rose"] },
+        "isDeleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorName", "authorUsername", "authorPhotoUrl", "authorVerified",
+        "type", "imageUrl", "imagePublicId", "caption", "bgTheme",
+        "isDeleted", "createdAt", "expiresAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Public student profiles without email/PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner/Admin-only private PII (email)."
+    },
+    "/users/{userId}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Bookmarked posts for a user."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameLookup" },
+      "description": "Unique lowercase username reservation lookup."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Student questions and study problem posts."
+    },
+    "/posts/{postId}/reactions/{userId}": {
+      "schema": { "$ref": "#/entities/Reaction" },
+      "description": "Per-user reactions on a post."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Threaded comments and accepted solutions."
+    },
+    "/connections/{connectionId}": {
+      "schema": { "$ref": "#/entities/Connection" },
+      "description": "Connection requests and accepted mutual connections."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/Block" },
+      "description": "Directional block records."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Safety reports reviewed by admins."
+    },
+    "/verificationRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/VerificationRequest" },
+      "description": "Blue Verification badge requests reviewed by admins."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct messages and group chat metadata."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Paginated messages inside a conversation (Master Gate enforced)."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user notifications for connection requests, likes, comments, and accepted solutions."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour student stories with Cloudinary images or styled text notes."
+    }
+  }
+}

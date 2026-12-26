@@ -1,0 +1,6 @@
+{
+  "name": "StudyLoop",
+  "description": "A student social and problem-solving community to ask questions, share study problems, collaborate in real time, and help each other succeed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
